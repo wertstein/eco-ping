@@ -1,0 +1,24 @@
+#!/bin/bash
+
+ACCESS_KEY=""
+SECRET_KEY=""
+BASE_URL="https://api-e.ecoflow.com"
+SN="R331ZEB4ZF1R0318"
+
+TIMESTAMP=$(python3 -c "import time; print(int(time.time() * 1000))")
+NONCE=$(python3 -c "import random, string; print(''.join(random.choices(string.ascii_lowercase + string.digits, k=8)))")
+
+SIGN_STR="accessKey=${ACCESS_KEY}&nonce=${NONCE}&timestamp=${TIMESTAMP}"
+SIGN=$(echo -n "$SIGN_STR" | openssl dgst -sha256 -hmac "$SECRET_KEY" | awk '{print $2}')
+
+echo "Timestamp: $TIMESTAMP"
+echo "Nonce:     $NONCE"
+echo "SignStr:   $SIGN_STR"
+echo "Sign:      $SIGN"
+
+curl -X GET "${BASE_URL}/iot-open/sign/device/quota/all?sn=${SN}" \
+  -H "accessKey: ${ACCESS_KEY}" \
+  -H "timestamp: ${TIMESTAMP}" \
+  -H "nonce: ${NONCE}" \
+  -H "sign: ${SIGN}" \
+  -H "Content-Type: application/json"
